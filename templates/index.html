@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Invoice Intelligence System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --safe: #00d68f;
+    --risky: #ff4d6d;
+    --text: #f0f0ff;
+    --muted: #6b6b8a;
+    --highlight: #2a2a4a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(108,99,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(108,99,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .logo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--highlight);
+    border: 1px solid var(--accent);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+  }
+
+  .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 0.8rem;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .tab:hover:not(.active) { background: var(--highlight); color: var(--text); }
+
+  /* Panels */
+  .panel { display: none; animation: fadeUp 0.4s ease both; }
+  .panel.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Form Grid */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  input[type="number"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input[type="number"]:focus { border-color: var(--accent); }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 0.3; }
+
+  /* Button */
+  .btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 0.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(108,99,255,0.35); }
+  .btn:active { transform: translateY(0); }
+  .btn.loading { pointer-events: none; opacity: 0.7; }
+
+  /* Result box */
+  .result-box {
+    display: none;
+    margin-top: 1.2rem;
+    border-radius: 14px;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .result-box.safe { border-color: var(--safe); background: rgba(0,214,143,0.05); }
+  .result-box.risky { border-color: var(--risky); background: rgba(255,77,109,0.05); }
+  .result-box.freight { border-color: var(--accent); background: rgba(108,99,255,0.05); }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.2rem;
+  }
+
+  .result-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .result-badge {
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .badge-safe { background: rgba(0,214,143,0.15); color: var(--safe); border: 1px solid var(--safe); }
+  .badge-risky { background: rgba(255,77,109,0.15); color: var(--risky); border: 1px solid var(--risky); }
+  .badge-freight { background: rgba(108,99,255,0.15); color: var(--accent); border: 1px solid var(--accent); }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+  }
+
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .metric-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .metric-lbl {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Rule checks */
+  .rules { margin-top: 1rem; display: flex; flex-direction: column; gap: 8px; }
+
+  .rule-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--surface);
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .rule-pass { color: var(--safe); }
+  .rule-fail { color: var(--risky); }
+
+  /* Freight output table */
+  .freight-table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 13px; }
+  .freight-table th {
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .freight-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .freight-table tr:last-child td { border-bottom: none; }
+  .freight-table .predicted { color: var(--accent); font-weight: 500; }
+
+  /* Multi predict */
+  .multi-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .multi-row input { flex: 1; }
+  .remove-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    width: 32px;
+    height: 36px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .remove-btn:hover { border-color: var(--risky); color: var(--risky); }
+
+  .add-btn {
+    background: transparent;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 8px;
+    width: 100%;
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    transition: all 0.2s;
+    margin-top: 4px;
+  }
+  .add-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Animations */
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .notice {
+    background: var(--highlight);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+    line-height: 1.6;
+  }
+  .notice strong { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo-pill"><span class="dot"></span> Invoice Intelligence System</div>
+    <h1>Vendor Invoice<br/><span>Prediction Engine</span></h1>
+    <p class="subtitle">Freight cost prediction · Invoice risk flagging</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('flag')">Invoice Risk Flagging</button>
+    <button class="tab" onclick="switchTab('freight')">Freight Cost Prediction</button>
+  </div>
+
+  <!-- ── FLAGGING PANEL ── -->
+  <div class="panel active" id="panel-flag">
+
+    <div class="notice">
+      <strong>Note:</strong> This UI simulates your trained model's logic. To connect your real
+      <code>predict_flag_invoice.pkl</code>, run a Flask/FastAPI backend and point the fetch calls to it.
+    </div>
+
+    <div class="card">
+      <div class="card-title">Invoice Details</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Invoice Quantity</label>
+          <input type="number" id="f_inv_qty" value="50" />
+        </div>
+        <div class="field">
+          <label>Invoice Dollars ($)</label>
+          <input type="number" id="f_inv_dol" value="18500" />
+        </div>
+        <div class="field">
+          <label>Freight ($)</label>
+          <input type="number" id="f_freight" value="310" />
+        </div>
+        <div class="field">
+          <label>Total Item Quantity</label>
+          <input type="number" id="f_item_qty" value="50" />
+        </div>
+        <div class="field">
+          <label>Total Item Dollars ($)</label>
+          <input type="number" id="f_item_dol" value="18500" />
+        </div>
+        <div class="field">
+          <label>Avg Receiving Delay (days)</label>
+          <input type="number" id="f_delay" value="6" />
+        </div>
+      </div>
+      <button class="btn" onclick="predictFlag()">Run Risk Prediction</button>
+    </div>
+
+    <div class="result-box" id="flag-result">
+      <div class="result-header">
+        <span class="result-label">Prediction Result</span>
+        <span class="result-badge" id="flag-badge"></span>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric">
+          <div class="metric-val" id="flag-confidence"></div>
+          <div class="metric-lbl">Risk Confidence</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val" id="flag-dol-diff"></div>
+          <div class="metric-lbl">Dollar Mismatch</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val" id="flag-qty-diff"></div>
+          <div class="metric-lbl">Qty Mismatch</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val" id="flag-delay-val"></div>
+          <div class="metric-lbl">Receiving Delay</div>
+        </div>
+      </div>
+      <div class="rules" id="flag-rules"></div>
+    </div>
+
+  </div>
+
+  <!-- ── FREIGHT PANEL ── -->
+  <div class="panel" id="panel-freight">
+
+    <div class="notice">
+      <strong>Note:</strong> Simulates your <code>predict_freight_model.pkl</code> logic.
+      Connect to a Flask/FastAPI backend for real model inference.
+    </div>
+
+    <div class="card">
+      <div class="card-title">Invoice Amounts</div>
+      <div id="freight-inputs">
+        <div class="multi-row">
+          <input type="number" placeholder="Invoice Dollars e.g. 18500" class="freight-dollar" value="18500"/>
+          <button class="remove-btn" onclick="removeRow(this)">×</button>
+        </div>
+      </div>
+      <button class="add-btn" onclick="addFreightRow()">+ Add another invoice</button>
+      <button class="btn" style="margin-top:1rem;" onclick="predictFreight()">Predict Freight Costs</button>
+    </div>
+
+    <div class="result-box freight" id="freight-result">
+      <div class="result-header">
+        <span class="result-label">Predicted Freight Costs</span>
+        <span class="result-badge badge-freight">Model Output</span>
+      </div>
+      <table class="freight-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Invoice ($)</th>
+            <th>Predicted Freight ($)</th>
+            <th>Freight Ratio</th>
+          </tr>
+        </thead>
+        <tbody id="freight-tbody"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', (i === 0 && tab === 'flag') || (i === 1 && tab === 'freight'));
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+}
+
+// ── FLAG PREDICTION ──────────────────────────────────────
+function predictFlag() {
+  const inv_qty  = parseFloat(document.getElementById('f_inv_qty').value)  || 0;
+  const inv_dol  = parseFloat(document.getElementById('f_inv_dol').value)  || 0;
+  const freight  = parseFloat(document.getElementById('f_freight').value)  || 0;
+  const item_qty = parseFloat(document.getElementById('f_item_qty').value) || 0;
+  const item_dol = parseFloat(document.getElementById('f_item_dol').value) || 0;
+  const delay    = parseFloat(document.getElementById('f_delay').value)    || 0;
+
+  // Simulate model rules (mirrors your create_invoice_risk_label logic)
+  const dollarMismatch = Math.abs(inv_dol - item_dol);
+  const qtyMismatch    = Math.abs(inv_qty - item_qty);
+  const freightRatio   = inv_dol > 0 ? freight / inv_dol : 0;
+
+  const rule1 = delay > 10;
+  const rule2 = dollarMismatch > 5;
+  const rule3 = qtyMismatch > 5;
+  const rule4 = freightRatio > 0.10;
+
+  const isRisky = rule1 || rule2 || rule3 || rule4;
+  const riskCount = [rule1, rule2, rule3, rule4].filter(Boolean).length;
+
+  // Confidence simulation
+  let confidence;
+  if (riskCount >= 3)      confidence = 96;
+  else if (riskCount === 2) confidence = Math.round(80 + Math.random() * 10);
+  else if (rule1)           confidence = Math.min(95, Math.round(65 + delay * 1.5));
+  else if (rule2)           confidence = Math.min(90, Math.round(55 + dollarMismatch / 50));
+  else if (rule3)           confidence = Math.min(88, Math.round(60 + qtyMismatch * 2));
+  else if (rule4)           confidence = Math.min(85, Math.round(60 + freightRatio * 100));
+  else                      confidence = Math.round(Math.max(5, 25 - delay * 2));
+
+  const box = document.getElementById('flag-result');
+  box.style.display = 'block';
+  box.className = 'result-box ' + (isRisky ? 'risky' : 'safe');
+
+  const badge = document.getElementById('flag-badge');
+  badge.className = 'result-badge ' + (isRisky ? 'badge-risky' : 'badge-safe');
+  badge.textContent = isRisky ? 'RISKY INVOICE' : 'SAFE INVOICE';
+
+  document.getElementById('flag-confidence').textContent = confidence + '%';
+  document.getElementById('flag-confidence').style.color = isRisky ? 'var(--risky)' : 'var(--safe)';
+  document.getElementById('flag-dol-diff').textContent = '$' + dollarMismatch.toFixed(0);
+  document.getElementById('flag-qty-diff').textContent = qtyMismatch + ' units';
+  document.getElementById('flag-delay-val').textContent = delay + ' days';
+
+  document.getElementById('flag-rules').innerHTML = `
+    <div class="rule-row">
+      <span>Avg receiving delay &gt; 10 days</span>
+      <span class="${rule1 ? 'rule-fail' : 'rule-pass'}">${rule1 ? '✗ FAIL — ' + delay + ' days' : '✓ PASS'}</span>
+    </div>
+    <div class="rule-row">
+      <span>Dollar mismatch &gt; $5</span>
+      <span class="${rule2 ? 'rule-fail' : 'rule-pass'}">${rule2 ? '✗ FAIL — $' + dollarMismatch.toFixed(2) : '✓ PASS'}</span>
+    </div>
+    <div class="rule-row">
+      <span>Quantity mismatch &gt; 5 units</span>
+      <span class="${rule3 ? 'rule-fail' : 'rule-pass'}">${rule3 ? '✗ FAIL — ' + qtyMismatch + ' units' : '✓ PASS'}</span>
+    </div>
+    <div class="rule-row">
+      <span>Freight ratio &gt; 10% of invoice</span>
+      <span class="${rule4 ? 'rule-fail' : 'rule-pass'}">${rule4 ? '✗ FAIL — ' + (freightRatio*100).toFixed(1) + '%' : '✓ PASS'}</span>
+    </div>
+  `;
+}
+
+// ── FREIGHT PREDICTION ───────────────────────────────────
+function addFreightRow() {
+  const div = document.createElement('div');
+  div.className = 'multi-row';
+  div.innerHTML = `<input type="number" placeholder="Invoice Dollars e.g. 9000" class="freight-dollar"/><button class="remove-btn" onclick="removeRow(this)">×</button>`;
+  document.getElementById('freight-inputs').appendChild(div);
+}
+
+function removeRow(btn) {
+  const rows = document.querySelectorAll('.multi-row');
+  if (rows.length > 1) btn.parentElement.remove();
+}
+
+function predictFreight() {
+  const inputs = document.querySelectorAll('.freight-dollar');
+  const tbody = document.getElementById('freight-tbody');
+  tbody.innerHTML = '';
+
+  inputs.forEach((inp, i) => {
+    const dollars = parseFloat(inp.value) || 0;
+    // Simulate linear regression: freight ≈ base + rate * dollars
+    const predicted = Math.round(45 + dollars * 0.015);
+    const ratio = dollars > 0 ? ((predicted / dollars) * 100).toFixed(2) : '0.00';
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${i + 1}</td>
+        <td>$${dollars.toLocaleString()}</td>
+        <td class="predicted">$${predicted.toLocaleString()}</td>
+        <td>${ratio}%</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById('freight-result').style.display = 'block';
+}
+</script>
+</body>
+</html>
