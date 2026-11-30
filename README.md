@@ -4,6 +4,10 @@ An end-to-end **Machine Learning application** built with Python and Flask to an
 
 The system integrates two independent ML workflows — **Invoice Risk Detection (Classification)** and **Freight Cost Prediction (Regression)** — into one interactive dashboard.
 
+## Live Demo
+
+**Try the deployed application:** [Invoice Intelligence System](https://invoice-intelligence-system-1-k8j5.onrender.com)
+
 ## Why I Built This Project
 
 Manual invoice checking can be time-consuming, especially when reviewing invoice quantities, values, freight charges, and receiving delays.
