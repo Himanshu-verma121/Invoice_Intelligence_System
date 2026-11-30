@@ -16,7 +16,7 @@ def train_random_forest(X_train, y_train):
     "criterion": ['gini', 'entropy']
     }
 
-    scorer = make_scorer(f1_score)
+    scorer = make_scorer(f1_score, zero_division=0)
     grid_search = GridSearchCV(
         estimator=rf,
         param_grid=param_grid,

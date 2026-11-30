@@ -3,9 +3,17 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler 
 import joblib
+from pathlib import Path
+
+
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+DB_PATH = BASE_DIR / "data" / "inventory.db"   
+
+
 
 def load_invoice_data():
-    conn = sqlite3.connect(r"C:\\Users\\hv371\\AI_ML_DL_2026\\Machine Learning ML\\Projects_ML\\Invoice_Intelligence_System\\data\\inventory.db")
+    conn = sqlite3.connect(DB_PATH)
 
     query="""
     WITH purchase_agg AS(
@@ -82,6 +90,6 @@ def scale_feature(X_train, X_test, scaler_path):
     X_train_scaled = scaler.fit_transform(X_train)
     X_test_scaled = scaler.transform(X_test)
 
-    joblib.dump(scaler, 'models/scaler.pkl')
+    joblib.dump(scaler, scaler_path)
     return X_train_scaled, X_test_scaled
     
