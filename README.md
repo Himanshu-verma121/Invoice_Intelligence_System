@@ -10,14 +10,9 @@ The system integrates two independent ML workflows — **Invoice Risk Detection 
 
 ## Screenshots
 
-Add application screenshots directly to this section:
-
-1. Open this README on GitHub and click the **Edit** (pencil) button.
-2. Drag and drop your screenshots below the comment line.
-3. GitHub will upload each image and insert its Markdown link automatically.
-4. Commit the changes to display the screenshots here.
-
-<!-- Drag and drop screenshots below this line -->
+<img width="1324" height="933" alt="Screenshot 2026-11-30 170940" src="https://github.com/user-attachments/assets/f085e67a-94ae-4858-a95c-2ffd1e7e7580" />
+<img width="1375" height="887" alt="Screenshot 2026-11-30 171053" src="https://github.com/user-attachments/assets/41334a80-f80c-40b9-bd8d-d77ace77ee86" />
+<img width="1813" height="943" alt="Screenshot 2026-11-30 172053" src="https://github.com/user-attachments/assets/9cd9ddd6-fde3-40a6-b9f7-0123a3b17fd0" />
 
 ## Why I Built This Project
 
