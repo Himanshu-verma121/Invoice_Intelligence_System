@@ -8,6 +8,17 @@ The system integrates two independent ML workflows — **Invoice Risk Detection 
 
 **Try the deployed application:** [Invoice Intelligence System](https://invoice-intelligence-system-1-k8j5.onrender.com)
 
+## Screenshots
+
+Add application screenshots directly to this section:
+
+1. Open this README on GitHub and click the **Edit** (pencil) button.
+2. Drag and drop your screenshots below the comment line.
+3. GitHub will upload each image and insert its Markdown link automatically.
+4. Commit the changes to display the screenshots here.
+
+<!-- Drag and drop screenshots below this line -->
+
 ## Why I Built This Project
 
 Manual invoice checking can be time-consuming, especially when reviewing invoice quantities, values, freight charges, and receiving delays.
